@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>ProFuel AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #060608;
+      --surface: #0c0c11;
+      --surface-card: #12121a;
+      --border: #1e1e2d;
+      --green: #22c55e;
+      --green-glow: rgba(34, 197, 94, 0.35);
+      --text: #ffffff;
+      --text-muted: #8f9cae;
+      --font: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      height: -webkit-fill-available;
+      overflow: hidden;
+    }
+
+    /* Header & Lang Toggle */
+    header {
+      background-color: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 20px;
+      padding-top: calc(16px + env(safe-area-inset-top));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-logo {
+      font-size: 22px;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+    }
+
+    .brand-title span {
+      color: var(--green);
+    }
+
+    .lang-toggle {
+      background: var(--surface-card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 3px;
+      display: flex;
+      gap: 2px;
+    }
+
+    .lang-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 16px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .lang-btn.active {
+      background: var(--green);
+      color: #fff;
+      box-shadow: 0 2px 8px var(--green-glow);
+    }
+
+    /* Tabs Bar */
+    .tabs-bar {
+      display: flex;
+      background-color: var(--surface);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .tab-btn {
+      flex: 1;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 14px 10px;
+      cursor: pointer;
+      position: relative;
+      transition: color 0.2s ease;
+    }
+
+    .tab-btn.active {
+      color: #fff;
+    }
+
+    .tab-btn.active::after {
+      content: '';
+      position: absolute;
+      bottom: -1px;
+      left: 0;
+      width: 100%;
+      height: 2px;
+      background-color: var(--green);
+      box-shadow: 0 -2px 10px var(--green);
+    }
+
+    /* Main Content Area */
+    .content-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+      padding-bottom: calc(20px + env(safe-area-inset-bottom));
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    /* Form Styles */
+    .form-group {
+      margin-bottom: 16px;
+      text-align: left;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+      letter-spacing: 0.5px;
+    }
+
+    select, input {
+      width: 100%;
+      background: var(--surface-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: #fff;
+      padding: 14px;
+      font-family: var(--font);
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s ease;
+      -webkit-appearance: none;
+    }
+
+    select:focus, input:focus {
+      border-color: var(--green);
+    }
+
+    .select-wrapper {
+      position: relative;
+    }
+
+    .select-wrapper::after {
+      content: '▼';
+      font-size: 10px;
+      color: var(--text-muted);
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      pointer-events: none;
+    }
+
+    .action-btn {
+      width: 100%;
+      background: linear-gradient(90deg, var(--green), #4ade80);
+      border: none;
+      border-radius: 12px;
+      color: #fff;
+      font-family: var(--font);
+      font-size: 15px;
+      font-weight: 800;
+      padding: 16px;
+      cursor: pointer;
+      margin-top: 10px;
+      transition: all 0.2s ease;
+      box-shadow: 0 4px 15px rgba(34, 197, 94, 0.3);
+    }
+
+    .action-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* Result Card */
+    .result-card {
+      background: var(--surface-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      margin-top: 24px;
+      text-align: left;
+      display: none;
+    }
+
+    .result-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+    }
+
+    .result-title {
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .copy-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .result-body {
+      font-size: 13.5px;
+      color: #e2e8f0;
+      line-height: 1.6;
+      white-space: pre-wrap;
+    }
+
+    /* Chat Tab Layout */
+    .chat-container {
+      display: flex;
+      flex-direction: column;
+      height: calc(100vh - 120px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+      margin: -20px;
+    }
+
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .message {
+      max-width: 85%;
+      padding: 14px 16px;
+      border-radius: 16px;
+      font-size: 13.5px;
+      line-height: 1.5;
+      word-wrap: break-word;
+    }
+
+    .message.user {
+      background: var(--green);
+      color: #fff;
+      align-self: flex-end;
+      border-bottom-right-radius: 4px;
+      box-shadow: 0 4px 10px rgba(34, 197, 94, 0.2);
+    }
+
+    .message.ai {
+      background: var(--surface-card);
+      border: 1px solid var(--border);
+      color: #e2e8f0;
+      align-self: flex-start;
+      border-bottom-left-radius: 4px;
+    }
+
+    .chat-input-area {
+      background-color: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 12px 16px;
+      padding-bottom: calc(12px + env(safe-area-inset-bottom));
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .chat-input {
+      flex: 1;
+      background: var(--surface-card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      color: #fff;
+      padding: 12px 18px;
+      font-family: var(--font);
+      font-size: 14px;
+      outline: none;
+    }
+
+    .send-btn {
+      width: 42px;
+      height: 42px;
+      background: var(--green);
+      border: none;
+      border-radius: 50%;
+      color: #fff;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 2px 8px var(--green-glow);
+    }
+
+    /* Loader */
+    .loader {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      background-color: var(--green);
+      border-radius: 50%;
+      animation: bounce 1.4s infinite ease-in-out both;
+    }
+
+    .dot:nth-child(1) { animation-delay: -0.32s; }
+    .dot:nth-child(2) { animation-delay: -0.16s; }
+
+    @keyframes bounce {
+      0%, 80%, 100% { transform: scale(0); }
+      40% { transform: scale(1.0); }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <span class="brand-logo">🥦</span>
+      <div class="brand-title">Pro<span>Fuel</span> AI</div>
+    </div>
+    <div class="lang-toggle">
+      <button class="lang-btn active" onclick="setLanguage('es')">ES</button>
+      <button class="lang-btn" onclick="setLanguage('en')">EN</button>
+    </div>
+  </header>
+
+  <div class="tabs-bar">
+    <button class="tab-btn active" onclick="switchTab('planner')">Fuel Calculator</button>
+    <button class="tab-btn" onclick="switchTab('chat')">Diet Coach AI Chat</button>
+  </div>
+
+  <div class="content-area">
+    <!-- Calculator Tab -->
+    <div id="planner-tab" class="tab-content active">
+      <div class="form-group">
+        <label id="lbl-weight">Peso del Jugador (kg)</label>
+        <input type="number" id="param-weight" value="70" placeholder="Ej: 70">
+      </div>
+
+      <div class="form-group">
+        <label id="lbl-height">Estatura del Jugador (cm)</label>
+        <input type="number" id="param-height" value="180" placeholder="Ej: 180">
+      </div>
+
+      <div class="form-group">
+        <label id="lbl-position">Posición en la Cancha</label>
+        <div class="select-wrapper">
+          <select id="param-position">
+            <option value="Base / Armador" selected>Base / Armador</option>
+            <option value="Escolta / Ala">Escolta / Alero</option>
+            <option value="Ala-Pívot / Poste">Ala-Pívot</option>
+            <option value="Pívot / Centro">Pívot / Centro</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label id="lbl-goal">Objetivo Principal</label>
+        <div class="select-wrapper">
+          <select id="param-goal">
+            <option value="Aumentar el Salto y Potencia Explosiva" selected>Aumentar Salto y Potencia</option>
+            <option value="Mejorar Resistencia Cardio y Energía">Resistencia y Cardio</option>
+            <option value="Aumentar Masa Muscular y Fuerza">Ganar Fuerza y Masa</option>
+            <option value="Pérdida de Grasa y Definición">Perder Grasa / Definición</option>
+          </select>
+        </div>
+      </div>
+
+      <button class="action-btn" id="btn-generate" onclick="generateFuelPlan()">Generar Plan de Combustible</button>
+
+      <div class="loader" id="planner-loader">
+        <div class="dot"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+      </div>
+
+      <div class="result-card" id="result-box">
+        <div class="result-header">
+          <span class="result-title" id="lbl-result-title">Tu Plan Nutricional de Baloncesto</span>
+          <button class="copy-btn" id="btn-copy" onclick="copyResult()">Copiar Plan</button>
+        </div>
+        <div class="result-body" id="result-text"></div>
+      </div>
+    </div>
+
+    <!-- Chat Tab -->
+    <div id="chat-tab" class="tab-content">
+      <div class="chat-container">
+        <div class="chat-messages" id="chat-box">
+          <div class="message ai" id="chat-welcome">¡Hola! Soy tu coach de nutrición deportiva. ¿Qué dudas tienes sobre suplementación, comidas pre-partido o hidratación?</div>
+        </div>
+        <div class="chat-input-area">
+          <input type="text" class="chat-input" id="chat-input-field" placeholder="Escribe tu pregunta de nutrición aquí..." onkeydown="handleChatKey(event)">
+          <button class="send-btn" onclick="sendChatMessage()">➔</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentLang = 'es';
+    let currentTab = 'planner';
+
+    const translations = {
+      es: {
+        plannerTab: "Calculadora de Dieta",
+        chatTab: "Diet Coach AI Chat",
+        lblWeight: "Peso del Jugador (kg)",
+        lblHeight: "Estatura del Jugador (cm)",
+        lblPosition: "Posición en la Cancha",
+        lblGoal: "Objetivo Principal",
+        btnGenerate: "Generar Plan de Combustible",
+        lblResultTitle: "Tu Plan Nutricional de Baloncesto",
+        btnCopy: "Copiar Plan",
+        chatPlaceholder: "Escribe tu pregunta de nutrición aquí...",
+        chatWelcome: "¡Hola! Soy tu coach de nutrición deportiva. ¿Qué dudas tienes sobre suplementación, comidas pre-partido o hidratación?",
+        positions: [
+          { val: "Base / Armador", text: "Base / Armador" },
+          { val: "Escolta / Ala", text: "Escolta / Alero" },
+          { val: "Ala-Pívot / Poste", text: "Ala-Pívot" },
+          { val: "Pívot / Centro", text: "Pívot / Centro" }
+        ],
+        goals: [
+          { val: "Aumentar el Salto y Potencia Explosiva", text: "Aumentar Salto y Potencia" },
+          { val: "Mejorar Resistencia Cardio y Energía", text: "Resistencia y Cardio" },
+          { val: "Aumentar Masa Muscular y Fuerza", text: "Ganar Fuerza y Masa" },
+          { val: "Pérdida de Grasa y Definición", text: "Perder Grasa / Definición" }
+        ]
+      },
+      en: {
+        plannerTab: "Diet Calculator",
+        chatTab: "Diet Coach AI Chat",
+        lblWeight: "Player Weight (kg)",
+        lblHeight: "Player Height (cm)",
+        lblPosition: "Court Position",
+        lblGoal: "Primary Goal",
+        btnGenerate: "Generate Fuel Plan",
+        lblResultTitle: "Your Basketball Fuel Plan",
+        btnCopy: "Copy Plan",
+        chatPlaceholder: "Ask your nutrition question here...",
+        chatWelcome: "Hello! I am your sports nutrition coach. Do you have any questions about supplements, pre-game meals or hydration?",
+        positions: [
+          { val: "Base / Armador", text: "Point Guard" },
+          { val: "Escolta / Ala", text: "Shooting Guard / Small Forward" },
+          { val: "Ala-Pívot / Poste", text: "Power Forward" },
+          { val: "Pívot / Centro", text: "Center" }
+        ],
+        goals: [
+          { val: "Aumentar el Salto y Potencia Explosiva", text: "Increase Jump & Power" },
+          { val: "Mejorar Resistencia Cardio y Energía", text: "Stamina & Conditioning" },
+          { val: "Aumentar Masa Muscular y Fuerza", text: "Build Muscle & Strength" },
+          { val: "Pérdida de Grasa y Definición", text: "Fat Loss & Shredding" }
+        ]
+      }
+    };
+
+    function setLanguage(lang) {
+      currentLang = lang;
+      document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active'));
+      event.target.classList.add('active');
+
+      const trans = translations[lang];
+      document.querySelectorAll('.tab-btn')[0].textContent = trans.plannerTab;
+      document.querySelectorAll('.tab-btn')[1].textContent = trans.chatTab;
+      document.getElementById('lbl-weight').textContent = trans.lblWeight;
+      document.getElementById('lbl-height').textContent = trans.lblHeight;
+      document.getElementById('lbl-position').textContent = trans.lblPosition;
+      document.getElementById('lbl-goal').textContent = trans.lblGoal;
+      document.getElementById('btn-generate').textContent = trans.btnGenerate;
+      document.getElementById('lbl-result-title').textContent = trans.lblResultTitle;
+      document.getElementById('btn-copy').textContent = trans.btnCopy;
+      document.getElementById('chat-input-field').placeholder = trans.chatPlaceholder;
+
+      // Welcome message if chat empty
+      if(document.getElementById('chat-box').children.length === 1) {
+        document.getElementById('chat-welcome').textContent = trans.chatWelcome;
+      }
+
+      // Rebuild selectors options
+      rebuildSelector('param-position', trans.positions);
+      rebuildSelector('param-goal', trans.goals);
+    }
+
+    function rebuildSelector(id, options) {
+      const select = document.getElementById(id);
+      const activeVal = select.value;
+      select.innerHTML = '';
+      options.forEach(opt => {
+        const option = document.createElement('option');
+        option.value = opt.val;
+        option.textContent = opt.text;
+        if(opt.val === activeVal) option.selected = true;
+        select.appendChild(option);
+      });
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      event.target.classList.add('active');
+
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+      document.getElementById(tab + '-tab').classList.add('active');
+    }
+
+    async function generateFuelPlan() {
+      const weight = document.getElementById('param-weight').value;
+      const height = document.getElementById('param-height').value;
+      const position = document.getElementById('param-position').value;
+      const goal = document.getElementById('param-goal').value;
+
+      const loader = document.getElementById('planner-loader');
+      const resultBox = document.getElementById('result-box');
+      const resultText = document.getElementById('result-text');
+
+      loader.style.display = 'flex';
+      resultBox.style.display = 'none';
+
+      try {
+        const response = await fetch('/api/generate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            type: 'fuel',
+            language: currentLang,
+            weight,
+            height,
+            position,
+            goal
+          })
+        });
+
+        const resData = await response.json();
+        if (resData.error) {
+          resultText.textContent = "Error: " + resData.error;
+        } else {
+          resultText.textContent = resData.result;
+        }
+        resultBox.style.display = 'block';
+      } catch(e) {
+        resultText.textContent = currentLang === 'es' ? "Error al conectar con la IA." : "Failed to connect to the AI.";
+        resultBox.style.display = 'block';
+      } finally {
+        loader.style.display = 'none';
+      }
+    }
+
+    function copyResult() {
+      const text = document.getElementById('result-text').textContent;
+      navigator.clipboard.writeText(text);
+      const copyBtn = document.getElementById('btn-copy');
+      const originalText = copyBtn.textContent;
+      copyBtn.textContent = currentLang === 'es' ? '¡Copiado!' : 'Copied!';
+      setTimeout(() => { copyBtn.textContent = originalText; }, 1800);
+    }
+
+    function handleChatKey(event) {
+      if(event.key === 'Enter') {
+        sendChatMessage();
+      }
+    }
+
+    async function sendChatMessage() {
+      const input = document.getElementById('chat-input-field');
+      const messageText = input.value.trim();
+      if(!messageText) return;
+
+      input.value = '';
+      const chatBox = document.getElementById('chat-box');
+
+      // Append user bubble
+      const userBubble = document.createElement('div');
+      userBubble.className = 'message user';
+      userBubble.textContent = messageText;
+      chatBox.appendChild(userBubble);
+      chatBox.scrollTop = chatBox.scrollHeight;
+
+      // Append loading bubble
+      const loadingBubble = document.createElement('div');
+      loadingBubble.className = 'message ai';
+      loadingBubble.innerHTML = '<div class="loader" style="display:flex"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>';
+      chatBox.appendChild(loadingBubble);
+      chatBox.scrollTop = chatBox.scrollHeight;
+
+      try {
+        const response = await fetch('/api/generate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            type: 'chat',
+            language: currentLang,
+            message: messageText
+          })
+        });
+
+        const resData = await response.json();
+        chatBox.removeChild(loadingBubble);
+
+        const aiBubble = document.createElement('div');
+        aiBubble.className = 'message ai';
+        if (resData.error) {
+          aiBubble.textContent = "Error: " + resData.error;
+        } else {
+          aiBubble.textContent = resData.result;
+        }
+        chatBox.appendChild(aiBubble);
+        chatBox.scrollTop = chatBox.scrollHeight;
+
+      } catch(e) {
+        chatBox.removeChild(loadingBubble);
+        const aiBubble = document.createElement('div');
+        aiBubble.className = 'message ai';
+        aiBubble.textContent = currentLang === 'es' ? "Error al conectar." : "Connection failed.";
+        chatBox.appendChild(aiBubble);
+        chatBox.scrollTop = chatBox.scrollHeight;
+      }
+    }
+  </script>
+</body>
+</html>
