@@ -43,6 +43,20 @@ Instrucciones de formato e información obligatoria:
 3. **Protocolo del Día de Partido (Pre y Post):** Qué comer 2 horas antes de entrar a la cancha para evitar fatiga, cómo hidratarse durante el juego y qué comer inmediatamente después para una recuperación muscular óptima.
 4. **Suplementación recomendada:** Si aplica, sugiere el uso de Creatina, Beta-Alanina o Proteína de Suero (Whey) con dosis seguras (g) basadas en su peso.
 5. El plan debe responderse completo en español.`;
+    } else if (language === 'fr') {
+      systemPrompt = "Vous êtes un nutritionniste du sport d'élite et un expert en physiologie du basket-ball. Vous concevez des plans de nutrition, de supplémentation et des protocoles d'hydratation personnalisés pour les joueurs de basket-ball. Votre ton est professionnel, structuré, scientifique et encourageant.";
+      userPrompt = `Générez un plan d'alimentation et de supplémentation sportive pour un joueur de basket-ball avec les données suivantes :
+- Poids : ${weight} kg
+- Taille : ${height} cm
+- Poste sur le terrain : ${position}
+- Objectif principal : ${goal}
+
+Instructions de format et informations obligatoires :
+1. **Macros Cibles :** Calculez de façon estimée ses besoins caloriques quotidiens, glucides, protéines et lipides pour performer au maximum.
+2. **Composition des Repas :** Expliquez comment son assiette principale doit être composée (ex : 50% glucides, 30% protéines, 20% lipides).
+3. **Protocole de Jour de Match (Pré & Post) :** Que manger 2 heures avant le match pour éviter la fatigue, comment s'hydrater pendant le match et que manger immédiatement après pour une récupération musculaire optimale.
+4. **Supplémentation Recommandée :** Suggérez des dosages sécurisés (g) de Créatine, Bêta-Alanine ou Protéine de Lactosérum (Whey) basés sur son poids.
+5. Le plan doit être rédigé entièrement en français.`;
     } else {
       systemPrompt = "You are an elite sports nutritionist and expert in basketball physiology. You design custom nutrition, supplementation, and hydration protocols for basketball players. Your tone is professional, structured, scientific, and encouraging.";
       userPrompt = `Generate a sports nutrition and supplementation plan for a basketball player with the following data:
@@ -62,6 +76,9 @@ Required instructions and formatting:
     // Chat Mode
     if (language === 'es') {
       systemPrompt = "Eres un nutricionista deportivo experto en baloncesto. Respondes dudas rápidas sobre suplementación, alimentación diaria, recetas proteicas baratas y recuperación física. Responde siempre en español de forma práctica y fácil de aplicar.";
+      userPrompt = message;
+    } else if (language === 'fr') {
+      systemPrompt = "Vous êtes un nutritionniste du sport expert en basket-ball. Vous répondez à des questions rapides sur la supplémentation, l'alimentation quotidienne, des recettes de protéines pas chères et la récupération physique. Répondez toujours en français de manière pratique et facile à appliquer sur le terrain.";
       userPrompt = message;
     } else {
       systemPrompt = "You are a sports nutritionist specialized in basketball. You answer quick questions about supplements, daily meals, budget protein recipes, and physical recovery. Always reply in English in a practical and easy-to-apply manner.";
